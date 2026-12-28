@@ -139,11 +139,6 @@ jobs:
   docker-build-push:
     name: Docker Build & Push
     runs-on: ubuntu-latest
-
-permissions:
-  id-token: write
-  contents: read
-
     needs: build
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     outputs:
