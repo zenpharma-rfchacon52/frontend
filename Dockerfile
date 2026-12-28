@@ -8,16 +8,11 @@ COPY src ./src
 COPY .env.production ./
 RUN npm run build
 
-# Stage 2: Serve with unprivileged Nginx
-FROM nginxinc/nginx-unprivileged:1.25-alpine
-
-# Copy built static assets and custom config owned by UID 101 (nginx)
-COPY --from=builder --chown=101:101 /app/build /usr/share/nginx/html
-COPY --chown=101:101 nginx.conf /etc/nginx/conf.d/default.conf
-
-# Use a numeric UID so Kubernetes can verify runAsNonRoot: true
-USER 101
-
-EXPOSE 8080
-
+# Stage 2: Serve with Nginx
+FROM nginx:1.25-alpine
+COPY --from=builder /app/build /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+RUN addgroup -S pharma && adduser -S pharma -G pharma
+EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
+
